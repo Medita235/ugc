@@ -1,0 +1,7 @@
+commands:
+  build: npm run build
+  dev: npm run dev
+  lint: npx next lint
+  typecheck: npx tsc --noEmit
+  db-generate: npx prisma generate
+  db-push: npx prisma db push

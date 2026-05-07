@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlanType {
+  FREE
+  STARTER
+  PRO
+  AGENCY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  PAST_DUE
+  EXPIRED
+}
+
+model User {
+  id                String              @id @default(cuid())
+  clerkId           String              @unique
+  email             String              @unique
+  name              String?
+  avatarUrl         String?
+  plan              PlanType            @default(FREE)
+  credits           Int                 @default(10)
+  lifetimeCredits   Int                 @default(0)
+  stripeCustomerId  String?             @unique
+  stripeSubscriptionId String?          @unique
+  subscriptionStatus SubscriptionStatus @default(EXPIRED)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  videos            Video[]
+  stores            Store[]
+  productSearches   ProductSearch[]
+  creditTransactions CreditTransaction[]
+  competitorTrackers CompetitorTracker[]
+
+  @@map("users")
+}
+
+model Video {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String
+  productUrl    String?
+  productName   String?
+  productImage  String?
+  actorId       String
+  script        String
+  voiceId       String
+  status        String   @default("pending")
+  videoUrl      String?
+  thumbnailUrl  String?
+  duration      Int?
+  resolution    String   @default("1080p")
+  creditsUsed   Int      @default(10)
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("videos")
+}
+
+model Store {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  productUrl    String
+  productName   String?
+  themeId       String?
+  shopifyStoreUrl String?
+  shopifyAccessToken String?
+  status        String   @default("draft")
+  previewUrl    String?
+  creditsUsed   Int      @default(15)
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("stores")
+}
+
+model ProductSearch {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query           String?
+  productUrl      String?
+  results         Json?
+  demandScore     Float?
+  creditsUsed     Int      @default(1)
+  createdAt       DateTime @default(now())
+
+  @@map("product_searches")
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  externalId    String?  @unique
+  title         String
+  description   String?
+  price         Float?
+  currency      String   @default("USD")
+  images        String   @default("[]")
+  imageUrl      String?
+  category      String?
+  platform      String?
+  salesScore    Int?
+  rating        Float?
+  reviewCount   Int?
+  storeUrl      String?
+  storeName     String?
+  demandScore   Float?
+  engagementRate Float?
+  monthlySales  Int?
+  adCount       Int?
+  ads           Ad[]
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([category, platform])
+  @@index([demandScore])
+  @@map("products")
+}
+
+model CreditTransaction {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount      Int
+  type        String
+  description String?
+  referenceId String?
+  createdAt   DateTime @default(now())
+
+  @@map("credit_transactions")
+}
+
+model CompetitorTracker {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeUrl      String
+  storeName     String?
+  lastChecked   DateTime?
+  alerts        Json?
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("competitor_trackers")
+}
+
+model Ad {
+  id              String   @id @default(cuid())
+  externalId      String?
+  productId       String?
+  product         Product? @relation(fields: [productId], references: [id])
+  title           String?
+  description     String?
+  platform        String?
+  mediaUrl        String?
+  ctaText         String?
+  estimatedSpend  Float?
+  engagementCount Int?
+  createdAt       DateTime @default(now())
+  scrapedAt       DateTime @default(now())
+
+  @@index([productId])
+  @@index([platform])
+  @@map("ads")
+}

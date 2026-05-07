@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AdFoundry — Find It. Film It. Ship It.
+
+AI-powered platform for e-commerce dropshippers combining product research, AI UGC video generation, and one-click Shopify store building.
+
+## Tech Stack
+
+- **Frontend:** Next.js 16 (App Router) + Tailwind CSS + shadcn/ui
+- **Database:** PostgreSQL (Neon) + Prisma ORM
+- **Auth:** Clerk
+- **Payments:** Stripe
+- **Video Generation:** Fal.ai + ElevenLabs
+- **Hosting:** Vercel + AWS S3
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
+npx prisma generate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Commands
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Build for production |
+| `npm run start` | Start production server |
+| `npx prisma generate` | Regenerate Prisma client |
+| `npx prisma db push` | Push schema to database |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment Variables
 
-## Learn More
+Copy `.env.example` to `.env` and fill in:
 
-To learn more about Next.js, take a look at the following resources:
+- `DATABASE_URL` — PostgreSQL connection string
+- Clerk keys — Auth configuration
+- Stripe keys — Payment processing
+- Fal.ai / ElevenLabs keys — AI video generation
+- Crawlbase / Bright Data keys — Product scraping
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/                    # Next.js App Router pages
+    dashboard/            # Protected dashboard pages
+      research/           # Product research
+      videos/             # AI video generation
+      stores/             # Store builder
+      analytics/          # Performance analytics
+      settings/           # Account settings
+    api/                  # API routes
+    pricing/              # Pricing page
+    sign-in/              # Auth pages
+    sign-up/
+  components/
+    ui/                   # shadcn UI primitives
+    landing/              # Marketing site sections
+    dashboard/            # Dashboard layout
+  lib/
+    db.ts                 # Prisma client
+    stripe.ts             # Stripe configuration
+    constants.ts          # App constants
+    utils.ts              # Utility functions
+prisma/
+  schema.prisma           # Database schema
+```
